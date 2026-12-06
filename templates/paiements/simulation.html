@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load store %}
+
+{% block title %}Paiement simulé – {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="wrap" style="max-width:560px;padding:24px 0">
+  <div class="card" style="padding:20px">
+    <h1 class="page-title" style="margin-top:0">Agrégateur simulé (développement)</h1>
+    <p>{{ payment.get_kind_display }} de <b>{{ payment.amount_xof|fcfa }} FCFA</b> · {{ payment.get_operator_display }} · réf. {{ payment.reference }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-primary btn-block" name="decision" value="accept">Valider le paiement</button>
+      <button class="btn btn-outline btn-block" name="decision" value="refuse" style="margin-top:8px">Refuser le paiement</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

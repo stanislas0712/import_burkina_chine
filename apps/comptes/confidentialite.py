@@ -16,7 +16,7 @@ from django.utils.cache import add_never_cache_headers
 
 # Préfixes d'URL des pages qui contiennent des données personnelles ou de gestion
 # (l'administration s'y ajoute, à son adresse réglée par ADMIN_URL).
-PRIVATE_PREFIXES = ("/compte/", "/commande/", "/panier/", "/connexion/", "/fournisseuse/")
+PRIVATE_PREFIXES = ("/compte/", "/commande/", "/panier/", "/connexion/", "/fournisseuse/", "/paiement/")
 
 OTP_RETENTION = timedelta(days=1)
 

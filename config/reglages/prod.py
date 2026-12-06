@@ -1,10 +1,17 @@
 """Réglages de production (VPS Docker Compose, puis AWS)."""
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F401,F403
 from .base import env
 
 DEBUG = False
 OTP_SHOW_CODE = False  # jamais de code SMS affiché à l'écran en production
+
+# Paiements réels : l'agrégateur simulé n'est jamais disponible en production.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="cinetpay")
+if PAYMENT_PROVIDER == "simulated":
+    raise ImproperlyConfigured("PAYMENT_PROVIDER=simulated est interdit en production.")
 
 # HTTPS partout (Nginx termine TLS et transmet X-Forwarded-Proto).
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

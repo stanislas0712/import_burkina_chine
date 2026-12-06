@@ -103,6 +103,24 @@ LOGIN_URL = "accounts:login"
 # (ex. « gestion-7f3k2/ ») : les robots qui essaient /admin/ tombent sur une 404.
 ADMIN_URL = env("ADMIN_URL", default="admin/")
 
+# ---------------------------------------------------------------------------
+# Paiements Mobile Money (Orange Money, Moov Money)
+# ---------------------------------------------------------------------------
+# « simulated » en développement ; « cinetpay » en production (voir prod.py).
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="simulated")
+# Adresse publique du site, pour les adresses de notification et de retour données
+# à l'agrégateur (ex. https://importfaso.bf). Vide : déduite de la requête.
+SITE_URL = env("SITE_URL", default="")
+# Seuls hôtes vers lesquels le client peut être envoyé pour payer.
+PAYMENT_REDIRECT_HOSTS = env.list("PAYMENT_REDIRECT_HOSTS", default=["checkout.cinetpay.com"])
+# Un paiement resté en attente plus longtemps est déclaré expiré.
+PAYMENT_EXPIRY_MINUTES = env.int("PAYMENT_EXPIRY_MINUTES", default=120)
+# Clés CinetPay : uniquement dans les variables d'environnement, jamais dans le code.
+CINETPAY_API_KEY = env("CINETPAY_API_KEY", default="")
+CINETPAY_SITE_ID = env("CINETPAY_SITE_ID", default="")
+CINETPAY_SECRET_KEY = env("CINETPAY_SECRET_KEY", default="")
+CINETPAY_BASE_URL = env("CINETPAY_BASE_URL", default="https://api-checkout.cinetpay.com/v2")
+
 # Équipe : session de 4 heures au plus, puis nouvelle connexion (mot de passe + code TOTP).
 STAFF_SESSION_SECONDS = env.int("STAFF_SESSION_SECONDS", default=4 * 3600)
 # Nom affiché dans l'application d'authentification du téléphone.

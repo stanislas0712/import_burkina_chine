@@ -1,12 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.catalogue.models import Product, ProductVariant
 from apps.comptes.telephone import PhoneError, normalize_phone
+from apps.paiements.models import Credit
 
 from . import services
 from .cart import Cart
@@ -164,23 +164,12 @@ def order_detail(request, number):
     return render(
         request,
         "commandes/order_detail.html",
-        {"order": order, "timeline": timeline, "debug": settings.DEBUG},
+        {
+            "order": order,
+            "timeline": timeline,
+            "payments": order.payments.exclude(status="initiated"),
+            "pending_payment": order.payments.filter(status="pending").first(),
+            "credit": Credit.balance(request.user),
+            "operators": [("orange", "Orange Money"), ("moov", "Moov Money")],
+        },
     )
-
-
-@login_required
-@require_POST
-def simulate_payment(request, number):
-    """Développement uniquement : simule l'encaissement Mobile Money en attendant l'agrégateur."""
-    if not settings.DEBUG:
-        raise Http404
-    order = get_object_or_404(Order, number=number, client=request.user)
-    target = {
-        Order.Status.PENDING_DEPOSIT: Order.Status.DEPOSIT_PAID,
-        Order.Status.ARRIVED: Order.Status.BALANCE_PAID,
-    }.get(order.status)
-    if target is None:
-        return HttpResponse("Rien à payer pour l'instant.", status=400)
-    services.change_status(order, target, by=request.user, note="Paiement simulé (développement)")
-    messages.success(request, "Paiement simulé enregistré.")
-    return redirect("orders:detail", number=number)

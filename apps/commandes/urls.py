@@ -11,5 +11,4 @@ urlpatterns = [
     path("commande/", views.checkout, name="checkout"),
     path("compte/commandes/", views.order_list, name="list"),
     path("compte/commandes/<str:number>/", views.order_detail, name="detail"),
-    path("compte/commandes/<str:number>/payer-simulation/", views.simulate_payment, name="simulate_payment"),
 ]

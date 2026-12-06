@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> ›
+  <a href="{% url 'admin:orders_order_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a> ›
+  {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Commandes concernées (remboursement possible seulement avant l'achat en Chine) :</p>
+  <ul>{% for order in orders %}<li>{{ order.number }} — {{ order.get_status_display }} — {{ order.client }}</li>{% endfor %}</ul>
+  <form method="post">
+    {% csrf_token %}
+    {% for order in orders %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">{% endfor %}
+    <input type="hidden" name="action" value="cancel_and_refund">
+    <input type="hidden" name="apply" value="1">
+    {{ form.as_p }}
+    <input type="submit" value="Annuler et rembourser">
+    <a href="{% url 'admin:orders_order_changelist' %}" class="button cancel-link">Retour</a>
+  </form>
+</div>
+{% endblock %}

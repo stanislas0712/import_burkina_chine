@@ -27,7 +27,9 @@ def build_csp() -> str:
         "connect-src": "'self'",
         "object-src": "'none'",
         "base-uri": "'self'",
-        "form-action": "'self'",
+        # Après « Payer », le site redirige vers la page de l'agrégateur : Chrome applique
+        # form-action à cette redirection.
+        "form-action": " ".join(["'self'", *(f"https://{host}" for host in settings.PAYMENT_REDIRECT_HOSTS)]),
         "frame-ancestors": "'none'",
     }
     return "; ".join(f"{k} {v}" for k, v in directives.items())

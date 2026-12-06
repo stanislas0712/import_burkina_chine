@@ -49,11 +49,23 @@
         <div class="alert alert-info" style="margin:0">
           {% if order.status == "pending_deposit" %}Payez l'acompte de <b>{{ order.deposit_xof|fcfa }} FCFA</b> pour lancer l'achat en Chine.{% else %}Votre commande est arrivée ! Payez le solde de <b>{{ order.balance_xof|fcfa }} FCFA</b>.{% endif %}
         </div>
-        {% include "communs/pay_logos.html" %}
-        <button class="btn btn-primary btn-block" type="button" disabled title="Intégration de l'agrégateur de paiement à venir">Payer par Mobile Money (bientôt)</button>
-        {% if debug %}
-          <form method="post" action="{% url 'orders:simulate_payment' order.number %}">{% csrf_token %}<button class="btn btn-outline btn-block" type="submit">Simuler le paiement (dév.)</button></form>
+        {% if pending_payment %}
+          <div class="alert alert-info" style="margin:0">Un paiement est en cours de confirmation. <a href="{% url 'payments:status' pending_payment.reference %}">Voir son état</a></div>
         {% endif %}
+        {% if credit > 0 %}<p class="muted" style="margin:0">Votre avoir de <b>{{ credit|fcfa }} FCFA</b> sera déduit automatiquement.</p>{% endif %}
+        <form method="post" action="{% url 'payments:start' order.number %}" class="pay-form">
+          {% csrf_token %}
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend class="muted">Payer avec</legend>
+            {% for value, label in operators %}<label style="display:block;margin:4px 0"><input type="radio" name="operator" value="{{ value }}" {% if forloop.first %}checked{% endif %}> {{ label }}</label>{% endfor %}
+          </fieldset>
+          {% include "communs/pay_logos.html" %}
+          <button class="btn btn-primary btn-block" type="submit">Payer {% if order.status == "pending_deposit" %}l'acompte{% else %}le solde{% endif %} par Mobile Money</button>
+        </form>
+      {% endif %}
+      {% if payments %}
+        <h3 style="margin-top:14px">Historique des paiements</h3>
+        {% for p in payments %}<div class="row"><span>{{ p.get_kind_display }} · {{ p.created_at|date:"d/m H:i" }}</span><span>{{ p.amount_xof|fcfa }} FCFA · {{ p.get_status_display }}</span></div>{% endfor %}
       {% endif %}
     </aside>
   </div>

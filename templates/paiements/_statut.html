@@ -1,0 +1,12 @@
+{% load store %}<div id="statut-paiement" {% if not payment.is_final %}hx-get="{% url 'payments:status' payment.reference %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  {% if payment.status == "succeeded" %}
+    <div class="alert alert-success">Paiement de <b>{{ payment.amount_xof|fcfa }} FCFA</b> reçu. Merci !</div>
+    <a class="btn btn-primary btn-block" href="{% url 'orders:detail' order.number %}">Voir ma commande</a>
+  {% elif payment.status == "failed" or payment.status == "expired" %}
+    <div class="alert alert-error">Le paiement n'a pas abouti{% if payment.status == "expired" %} (délai dépassé){% endif %}. Aucun montant n'a été validé.</div>
+    <a class="btn btn-primary btn-block" href="{% url 'orders:detail' order.number %}">Réessayer depuis ma commande</a>
+  {% else %}
+    <div class="alert alert-info">Paiement de <b>{{ payment.amount_xof|fcfa }} FCFA</b> en cours de confirmation. Validez l'opération sur votre téléphone si ce n'est pas déjà fait ; cette page se met à jour toute seule.</div>
+    <a class="btn btn-outline btn-block" href="{% url 'orders:detail' order.number %}">Retour à ma commande</a>
+  {% endif %}
+</div>
