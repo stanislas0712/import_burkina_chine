@@ -8,6 +8,11 @@
     <h1 class="page-title">Mes commandes</h1>
     <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Se déconnecter ({{ user.phone }})</button></form>
   </div>
+  <form method="post" action="{% url 'accounts:sms_preferences' %}" class="muted" style="margin:0 0 10px">
+    {% csrf_token %}
+    <label><input type="checkbox" name="sms_notifications" {% if user.sms_notifications %}checked{% endif %}> Recevoir un SMS à chaque étape de mes commandes</label>
+    <button class="link-btn" type="submit">Enregistrer</button>
+  </form>
   <div class="chips">
     <a href="{% url 'orders:list' %}" {% if not status %}style="border-color:var(--orange);color:var(--orange)"{% endif %}>Toutes</a>
     {% for value, label in statuses %}<a href="?statut={{ value }}" {% if status == value %}style="border-color:var(--orange);color:var(--orange)"{% endif %}>{{ label }}</a>{% endfor %}

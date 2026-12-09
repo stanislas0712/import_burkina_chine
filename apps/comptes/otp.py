@@ -87,9 +87,15 @@ def request_otp(phone: str, ip: str | None = None) -> str:
     PhoneOTP.objects.filter(phone=phone, used_at__isnull=True).update(used_at=timezone.now())
     PhoneOTP.objects.create(phone=phone, code_hash=_hash(phone, code), expires_at=timezone.now() + OTP_TTL)
 
-    from .tasks import send_sms
+    from apps.notifications.models import SmsLog
+    from apps.notifications.services import queue_sms
 
-    send_sms.delay(phone, f"Votre code de connexion : {code}. Il expire dans 5 minutes.")
+    queue_sms(
+        phone,
+        f"Votre code de connexion : {code}. Il expire dans 5 minutes.",
+        kind=SmsLog.Kind.OTP,
+        sensitive=True,
+    )
     return code
 
 

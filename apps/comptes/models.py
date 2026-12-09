@@ -57,6 +57,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(_("nom"), max_length=150, blank=True)
     role = models.CharField(_("rôle"), max_length=20, choices=Role.choices, default=Role.CLIENT)
     preferred_language = models.CharField(_("langue"), max_length=10, default="fr")
+    sms_notifications = models.BooleanField(
+        _("SMS de suivi de commande"),
+        default=True,
+        help_text=_("Le client peut les désactiver ; les codes de connexion sont toujours envoyés."),
+    )
 
     is_active = models.BooleanField(_("actif"), default=True)
     is_staff = models.BooleanField(_("accès admin"), default=False)

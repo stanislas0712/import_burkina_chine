@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.comptes.confidentialite import mask_phone, purge_expired_otps
 from apps.comptes.models import PhoneOTP, User
-from apps.comptes.tasks import send_sms
+from apps.notifications.gateways import ConsoleGateway
 
 
 def test_phone_is_masked():
@@ -21,7 +21,7 @@ def test_phone_is_masked():
 def test_sms_log_never_contains_the_full_number(caplog, settings):
     settings.OTP_SHOW_CODE = False
     with caplog.at_level(logging.INFO):
-        send_sms("+22670123456", "Votre code de connexion : 123456")
+        ConsoleGateway().send("+22670123456", "Votre code de connexion : 123456")
     assert "70123456" not in caplog.text
     assert "123456" not in caplog.text
 

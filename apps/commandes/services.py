@@ -6,6 +6,7 @@ from django.db import transaction
 from apps.backoffice.models import PricingSettings
 from apps.catalogue.pricing import goods_cost_xof
 from apps.journal import services as journal
+from apps.notifications import services as notifications
 
 from .models import Order, OrderItem, OrderStatusLog
 
@@ -111,6 +112,7 @@ def change_status(order: Order, to_status, *, by=None, note=""):
     OrderStatusLog.objects.create(
         order=order, from_status=from_status, to_status=to_status, changed_by=by, note=note
     )
+    notifications.order_status_changed(order, to_status)
     journal.record(
         journal.Action.ORDER_STATUS,
         actor=by,

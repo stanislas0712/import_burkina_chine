@@ -47,6 +47,7 @@ LOCAL_APPS = [
     "apps.fournisseuse",
     "apps.backoffice",
     "apps.journal",
+    "apps.notifications",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -121,6 +122,15 @@ CINETPAY_API_KEY = env("CINETPAY_API_KEY", default="")
 CINETPAY_SITE_ID = env("CINETPAY_SITE_ID", default="")
 CINETPAY_SECRET_KEY = env("CINETPAY_SECRET_KEY", default="")
 CINETPAY_BASE_URL = env("CINETPAY_BASE_URL", default="https://api-checkout.cinetpay.com/v2")
+
+# ---------------------------------------------------------------------------
+# SMS : « console » en développement (journal), « orange » en production
+# ---------------------------------------------------------------------------
+SMS_GATEWAY = env("SMS_GATEWAY", default="console")
+ORANGE_SMS_CLIENT_ID = env("ORANGE_SMS_CLIENT_ID", default="")
+ORANGE_SMS_CLIENT_SECRET = env("ORANGE_SMS_CLIENT_SECRET", default="")
+ORANGE_SMS_SENDER = env("ORANGE_SMS_SENDER", default="")  # numéro expéditeur, ex. +22600000000
+ORANGE_SMS_BASE_URL = env("ORANGE_SMS_BASE_URL", default="https://api.orange.com")
 
 # Équipe : session de 4 heures au plus, puis nouvelle connexion (mot de passe + code TOTP).
 STAFF_SESSION_SECONDS = env.int("STAFF_SESSION_SECONDS", default=4 * 3600)

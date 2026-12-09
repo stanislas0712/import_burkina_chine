@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -96,3 +97,14 @@ def login_code(request):
 def logout_view(request):
     logout(request)
     return redirect("/")
+
+
+@login_required
+@require_POST
+def sms_preferences(request):
+    """Le client active ou coupe les SMS de suivi de commande (les codes de connexion restent envoyés)."""
+    enabled = request.POST.get("sms_notifications") == "on"
+    request.user.sms_notifications = enabled
+    request.user.save(update_fields=["sms_notifications"])
+    messages.success(request, "SMS de suivi activés." if enabled else "SMS de suivi désactivés.")
+    return redirect("orders:list")
