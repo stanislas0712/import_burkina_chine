@@ -72,6 +72,18 @@ def num(value):
 
 
 @register.filter
+def pluriel(value, suffix="s"):
+    """Pluriel à la française : 0 et 1 au singulier (« 0 produit »), « s » à partir de 2.
+
+    Le filtre pluralize de Django écrirait « 0 produits ».
+    """
+    try:
+        return suffix if abs(int(value)) >= 2 else ""
+    except (TypeError, ValueError):
+        return ""
+
+
+@register.filter
 def cat_icon(category):
     """Nom de l'icône de la catégorie, à passer à {% icon %}."""
     slug = getattr(category, "slug", "") or ""

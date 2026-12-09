@@ -111,4 +111,5 @@ def test_tier_prices_use_back_office_rounding(client, pricing_params, product):
     assert unit_price(product, 10) % 500 == 0
 
     html = client.get(f"/p/{product.slug}/").content.decode()
-    assert '"step": 500' in html
+    # Le navigateur reçoit les prix déjà arrondis par le serveur.
+    assert f"[10, {unit_price(product, 10)}]" in html

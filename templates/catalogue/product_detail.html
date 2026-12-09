@@ -33,14 +33,14 @@
           <h1>{{ product.name }}</h1>
           <div class="pdp-meta">
             {% if product.stock %}<span class="ok with-icon">{% icon "check" "icon-sm" %}En stock chez le fournisseur ({{ product.stock }})</span>{% endif %}
-            <span>Min. commande : <b>{{ product.min_order_qty }} pièce{{ product.min_order_qty|pluralize }}</b></span>
+            <span>Min. commande : <b>{{ product.min_order_qty }} pièce{{ product.min_order_qty|pluriel }}</b></span>
             <span>Réf. {{ product.pk }}</span>
           </div>
 
           <div class="tiers" id="tiers">
             {% for t in tiers %}
-              <div class="tier" data-min="{{ t.min }}">
-                <div class="qty">{% if t.max %}{{ t.min }} – {{ t.max }} pièces{% else %}≥ {{ t.min }} pièce{{ t.min|pluralize }}{% endif %}</div>
+              <div class="tier{% if forloop.first %} active{% endif %}" data-min="{{ t.min }}">
+                <div class="qty">{% if t.max %}{{ t.min }} à {{ t.max }} pièces{% else %}{{ t.min }} pièce{{ t.min|pluriel }} et plus{% endif %}</div>
                 <div class="price">{{ t.price|fcfa }} <small>FCFA</small></div>
               </div>
             {% endfor %}
@@ -67,7 +67,7 @@
                 <input id="qty" type="number" name="quantity" min="{{ product.min_order_qty }}" value="{{ product.min_order_qty }}" inputmode="numeric">
                 <button type="button" data-step="1" aria-label="Plus">+</button>
               </div>
-              <div class="total-line">Total : <b id="total">{{ tiers.0.price|fcfa }}</b> FCFA <span class="muted" id="unit"></span></div>
+              <div class="total-line">Total : <b id="total">{{ initial_total|fcfa }}</b> FCFA <span class="muted" id="unit">({{ initial_unit|fcfa }} FCFA × {{ product.min_order_qty }})</span></div>
             </div>
             {% include "communs/prix_tout_compris.html" with court=True %}
 
@@ -95,7 +95,7 @@
             <tr><th>Catégorie</th><td>{{ product.category.name }}</td></tr>
             <tr><th>Poids unitaire</th><td>{{ product.weight_kg|num }} kg</td></tr>
             {% if product.length_cm %}<tr><th>Dimensions (L × l × h)</th><td>{{ product.length_cm|num }} × {{ product.width_cm|num }} × {{ product.height_cm|num }} cm</td></tr>{% endif %}
-            <tr><th>Quantité minimale</th><td>{{ product.min_order_qty }} pièce{{ product.min_order_qty|pluralize }}</td></tr>
+            <tr><th>Quantité minimale</th><td>{{ product.min_order_qty }} pièce{{ product.min_order_qty|pluriel }}</td></tr>
             <tr><th>Origine</th><td>Chine → Burkina Faso</td></tr>
             {% if variants %}<tr><th>Variantes</th><td>{{ variants|join:", " }}</td></tr>{% endif %}
           </table>

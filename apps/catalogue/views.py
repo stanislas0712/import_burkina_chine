@@ -1,10 +1,18 @@
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.paginator import Paginator
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import Category, Product, ProductImage, ProductPriceTier, ProductVariant
-from .storefront import effective_discount, lowest_price, rounding_step, tier_table
+from .models import Category, Product, ProductImage, ProductVariant
+from .storefront import (
+    has_reseller_tier,
+    initial_total,
+    lowest_price,
+    price_steps,
+    reseller_filter,
+    tier_table,
+    with_price_range,
+)
 
 PAGE_SIZE = 24
 
@@ -28,13 +36,27 @@ def published_products():
     )
 
 
-def _has_tiers():
-    return Exists(ProductPriceTier.objects.filter(product=OuterRef("pk")))
+# Options du filtre « Délai d'arrivée » : arrivée en N jours au plus (délai maximal annoncé ≤ N).
+DELAY_CHOICES = [15, 20, 30, 45, 60, 90]
+
+
+def _delay_options(products):
+    """Options utiles seulement : celles qui gardent au moins un produit sans les garder tous."""
+    counts = products.aggregate(
+        total=Count("pk"),
+        **{f"d{n}": Count("pk", filter=Q(estimated_days_max__lte=n)) for n in DELAY_CHOICES},
+    )
+    total = counts.pop("total")
+    return [
+        {"days": n, "count": counts[f"d{n}"]} for n in DELAY_CHOICES if 0 < counts[f"d{n}"] < total
+    ], total
 
 
 def _decorate(products):
     for product in products:
-        product.from_price = lowest_price(product)
+        if not hasattr(product, "from_price"):
+            product.from_price = lowest_price(product)
+        product.reseller = has_reseller_tier(product)
         imgs = list(product.images.all())
         product.cover = imgs[0] if imgs else None
     return products
@@ -63,7 +85,7 @@ def home(request):
             sections.append({"category": category, "products": items})
     context = {
         "new_arrivals": _decorate(list(products.order_by("-published_at")[:12])),
-        "deals": _decorate(list(products.filter(_has_tiers()).order_by("?")[:6])),
+        "deals": _decorate(list(products.filter(reseller_filter()).order_by("?")[:6])),
         "sections": sections,
         "top_categories": top_categories,
     }
@@ -90,24 +112,37 @@ def product_list(request, slug=None):
         vector = SearchVector("name", weight="A", config="french") + SearchVector(
             "description", weight="B", config="french"
         )
+        # Accents et majuscules ignorés : « ecouteurs » trouve « Écouteurs » (extension unaccent).
         products = products.annotate(rank=SearchRank(vector, query)).filter(
-            Q(rank__gt=0) | Q(name__icontains=q) | Q(category__name__icontains=q)
+            Q(rank__gt=0)
+            | Q(name__unaccent__icontains=q)
+            | Q(description__unaccent__icontains=q)
+            | Q(category__name__unaccent__icontains=q)
         )
 
+    # Fourchette affichée sur les cartes : de from_price (meilleur palier) à price_xof.
+    # Un produit est gardé si sa fourchette chevauche l'intervalle demandé.
+    products = with_price_range(products)
     price_min, price_max = _int_param(request, "prix_min"), _int_param(request, "prix_max")
     if price_min is not None:
         products = products.filter(price_xof__gte=price_min)
     if price_max is not None:
-        products = products.filter(price_xof__lte=price_max)
+        products = products.filter(from_price__lte=price_max)
+    if request.GET.get("revendeur"):
+        products = products.filter(reseller_filter())
+    delay_options, delay_base_count = _delay_options(products)
     max_days = _int_param(request, "delai")
     if max_days:
         products = products.filter(estimated_days_max__lte=max_days)
-    if request.GET.get("revendeur"):
-        products = products.filter(_has_tiers())
+        if max_days not in {opt["days"] for opt in delay_options}:
+            # Lien ancien ou partagé : l'option choisie reste visible et cochée.
+            delay_options = sorted(
+                [*delay_options, {"days": max_days, "count": products.count()}], key=lambda o: o["days"]
+            )
 
     order = {
         "nouveautes": ["-published_at"],
-        "prix-asc": ["price_xof"],
+        "prix-asc": ["from_price", "price_xof"],
         "prix-desc": ["-price_xof"],
         "delai": ["estimated_days_max", "price_xof"],
         "pertinence": ["-rank", "-published_at"] if q else ["-published_at"],
@@ -130,6 +165,8 @@ def product_list(request, slug=None):
         "price_min": price_min,
         "price_max": price_max,
         "max_days": max_days,
+        "delay_options": delay_options,
+        "delay_base_count": delay_base_count,
         "reseller": bool(request.GET.get("revendeur")),
         "querystring": params.urlencode(),
     }
@@ -145,6 +182,7 @@ def product_detail(request, slug):
         slug=slug,
     )
     variants = list(product.variants.all())
+    first_variant = variants[0] if variants else None
     related = _decorate(
         list(published_products().filter(category=product.category).exclude(pk=product.pk)[:6])
     )
@@ -161,14 +199,15 @@ def product_detail(request, slug):
         "related": related,
         "share_text": f"{product.name} – {product.price_xof} FCFA : {share_url}",
         "breadcrumb": _breadcrumb(product.category),
+        "initial_unit": price_steps(product, first_variant)[0][1],
+        "initial_total": initial_total(product, first_variant),
+        # Prix unitaires déjà calculés par le serveur, par variante (« » = sans variante).
         "pricing_js": {
-            "base": product.price_xof,
             "moq": product.min_order_qty,
-            "step": rounding_step(product),
-            "tiers": [
-                {"min": t.min_qty, "discount": float(effective_discount(product, t))}
-                for t in product.price_tiers.all()
-            ],
+            "steps": {
+                "": price_steps(product),
+                **{str(v.pk): price_steps(product, v) for v in variants},
+            },
         },
     }
     return render(request, "catalogue/product_detail.html", context)

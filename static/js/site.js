@@ -39,15 +39,17 @@
       b.addEventListener("click", show);
     });
     var qty = document.getElementById("qty");
-    function base() {
+    // Prix unitaires calculés par le serveur (même code que le panier) : [[quantité min, prix], …]
+    // par variante. Le navigateur choisit seulement le palier atteint, sans refaire le calcul.
+    function steps() {
       var v = document.querySelector("input[name=variant]:checked");
-      return v && v.dataset.price ? parseInt(v.dataset.price, 10) : cfg.base;
+      return (v && cfg.steps[v.value]) || cfg.steps[""];
     }
     function update() {
       var q = Math.max(cfg.moq, parseInt(qty.value, 10) || cfg.moq);
-      var discount = 0;
-      cfg.tiers.forEach(function (t) { if (q >= t.min) { discount = t.discount; } });
-      var unit = discount ? Math.ceil(base() * (1 - discount) / cfg.step) * cfg.step : base();
+      var unit = null;
+      steps().forEach(function (s) { if (q >= s[0]) unit = s[1]; });
+      if (unit === null) return;
       document.getElementById("total").textContent = fmt(unit * q);
       document.getElementById("unit").textContent = "(" + fmt(unit) + " FCFA × " + q + ")";
       var active = null;

@@ -14,6 +14,7 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils.text import slugify
 from PIL import Image, ImageDraw, ImageFont
 
 from apps.backoffice.models import ExchangeRate, FreightMode, FreightRate, PricingSettings
@@ -26,7 +27,7 @@ CATEGORIES = [
         "Accessoires de téléphone",
         "accessoires-telephone",
         "#e8f1ff",
-        ["Écouteurs", "Chargeurs et câbles", "Coques"],
+        ["Écouteurs et audio", "Chargeurs et câbles", "Coques", "Supports"],
     ),
     ("Mode et chaussures", "mode-chaussures", "#fdeef3", ["Chaussures", "Sacs", "Montres"]),
     ("Cosmétiques et beauté", "cosmetiques-beaute", "#fff1e6", ["Soins", "Cheveux"]),
@@ -34,10 +35,13 @@ CATEGORIES = [
     ("Pièces et accessoires moto", "pieces-moto", "#f1eefe", ["Casques", "Éclairage"]),
 ]
 
+# Slug conservé quand une sous-catégorie est renommée (les liens existants restent valides).
+SUBCATEGORY_SLUGS = {"Écouteurs et audio": "ecouteurs"}
+
 # (catégorie, nom, description, prix CNY, poids kg, dims cm, MOQ, paliers, variantes)
 PRODUCTS = [
     (
-        "Écouteurs",
+        "Écouteurs et audio",
         "Écouteurs sans fil Bluetooth 5.3 avec boîtier de charge",
         "Autonomie 6 h (24 h avec le boîtier), réduction de bruit, commandes tactiles.",
         28,
@@ -48,7 +52,7 @@ PRODUCTS = [
         ["Blanc", "Noir"],
     ),
     (
-        "Écouteurs",
+        "Écouteurs et audio",
         "Casque audio pliable stéréo avec micro",
         "Son stéréo, coussinets confortables, câble jack 3,5 mm.",
         35,
@@ -59,7 +63,7 @@ PRODUCTS = [
         ["Noir", "Bleu", "Rose"],
     ),
     (
-        "Écouteurs",
+        "Écouteurs et audio",
         "Enceinte Bluetooth portable étanche IPX6",
         "Batterie 2400 mAh, radio FM, lecteur carte TF.",
         42,
@@ -114,7 +118,7 @@ PRODUCTS = [
         ["iPhone 13", "iPhone 14", "Samsung A54"],
     ),
     (
-        "Coques",
+        "Supports",
         "Support téléphone voiture et moto 360°",
         "Fixation guidon ou grille d'aération, rotation 360°.",
         12,
@@ -468,17 +472,21 @@ class Command(BaseCommand):
                 slug=slug, defaults={"name": name, "position": position}
             )
             for i, child in enumerate(children):
-                from django.utils.text import slugify
-
-                sub, _ = Category.objects.get_or_create(
-                    slug=f"{slug}-{slugify(child)}", defaults={"name": child, "parent": parent, "position": i}
+                sub, _ = Category.objects.update_or_create(
+                    slug=f"{slug}-{SUBCATEGORY_SLUGS.get(child) or slugify(child)}",
+                    defaults={"name": child, "parent": parent, "position": i},
                 )
                 subcats[child] = sub
                 colors[child] = color
 
         created = 0
         for i, (cat, name, desc, cny, kg, dims, moq, tiers, variants) in enumerate(PRODUCTS):
-            if Product.objects.filter(name=name).exists():
+            existing = Product.objects.filter(name=name).first()
+            if existing:
+                # Relance : on remet le produit dans sa catégorie (sous-catégories réorganisées).
+                if existing.category_id != subcats[cat].pk:
+                    existing.category = subcats[cat]
+                    existing.save(update_fields=["category"])
                 continue
             product = Product.objects.create(
                 supplier=supplier,

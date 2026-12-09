@@ -13,7 +13,7 @@
       <ul>
         <li><a href="{% url 'catalog:search' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="{% if not category %}active{% endif %}">Toutes</a></li>
         {% for c in top_categories %}
-          <li><a href="{% url 'catalog:category' c.slug %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="{% if category == c or category.parent == c %}active{% endif %}">{{ c|cat_icon }} {{ c.name }}</a></li>
+          <li><a href="{% url 'catalog:category' c.slug %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="with-icon {% if category == c or category.parent == c %}active{% endif %}">{% icon c|cat_icon %}{{ c.name }}</a></li>
         {% endfor %}
       </ul>
       <h4>Prix (FCFA)</h4>
@@ -23,18 +23,23 @@
         <input type="number" name="prix_max" min="0" step="500" placeholder="Max" value="{{ price_max|default_if_none:'' }}" aria-label="Prix maximum">
       </div>
       <h4>Délai d'arrivée</h4>
-      <label class="check"><input type="radio" name="delai" value="" {% if not max_days %}checked{% endif %}> Peu importe</label>
-      <label class="check"><input type="radio" name="delai" value="20" {% if max_days == 20 %}checked{% endif %}> Moins de 20 jours</label>
-      <label class="check"><input type="radio" name="delai" value="30" {% if max_days == 30 %}checked{% endif %}> Moins de 30 jours</label>
+      {% if delay_options or max_days %}
+        <label class="check"><input type="radio" name="delai" value="" {% if not max_days %}checked{% endif %}> Peu importe ({{ delay_base_count }})</label>
+        {% for opt in delay_options %}
+          <label class="check"><input type="radio" name="delai" value="{{ opt.days }}" {% if max_days == opt.days %}checked{% endif %}> Arrivée en {{ opt.days }} jours au plus ({{ opt.count }})</label>
+        {% endfor %}
+      {% else %}
+        <p class="muted" style="margin:0;font-size:13px">Tous ces produits arrivent dans le même délai : pas de tri possible.</p>
+      {% endif %}
       <h4>Achat en gros</h4>
-      <label class="check"><input type="checkbox" name="revendeur" value="1" {% if reseller %}checked{% endif %}> Prix dégressifs revendeurs</label>
+      <label class="check"><input type="checkbox" name="revendeur" value="1" {% if reseller %}checked{% endif %}> Prix revendeurs (dès 10 pièces)</label>
       <button class="btn btn-primary btn-block" type="submit">Appliquer</button>
     </form>
   </aside>
 
   <div>
     <div class="toolbar">
-      <h1>{% if q %}Résultats pour « {{ q }} »{% elif category %}{{ category.name }}{% else %}Tous les produits{% endif %} <span class="muted" style="font-size:14px;font-weight:400">· {{ page.paginator.count }} produit{{ page.paginator.count|pluralize }}</span></h1>
+      <h1>{% if q %}Résultats pour « {{ q }} »{% elif category %}{{ category.name }}{% else %}Tous les produits{% endif %} <span class="muted" style="font-size:14px;font-weight:400">· {{ page.paginator.count }} produit{{ page.paginator.count|pluriel }}</span></h1>
       <div class="sorts">
         {% for key, label in sorts.items %}{% if key != "pertinence" or q %}<a href="{% query_with tri=key %}" class="{% if sort == key %}active{% endif %}">{{ label }}</a>{% endif %}{% endfor %}
       </div>
