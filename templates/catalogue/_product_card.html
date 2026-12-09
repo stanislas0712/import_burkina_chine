@@ -6,6 +6,7 @@
   <div class="body">
     <div class="title">{{ p.name }}</div>
     <div class="price">{% if p.from_price != p.price_xof %}{{ p.from_price|fcfa }}–{% endif %}{{ p.price_xof|fcfa }} <small>FCFA</small></div>
+    <div class="all-in-tag">Tout compris, rendu Ouaga</div>
     <div class="moq">Min. commande : {{ p.min_order_qty }} pièce{{ p.min_order_qty|pluralize }}</div>
     {% if p.estimated_days_max %}<div class="eta">{% icon "plane" %}Arrivée en {{ p.estimated_days_min }}–{{ p.estimated_days_max }} jours</div>{% endif %}
   </div>

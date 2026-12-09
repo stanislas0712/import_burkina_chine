@@ -156,3 +156,29 @@ class PricingSettings(VersionedSetting):
 
     def __str__(self):
         return f"Paramètres du {self.created_at:%d/%m/%Y %H:%M}"
+
+
+class ExchangeRateQuote(models.Model):
+    """Taux du marché trouvé automatiquement sur Internet : une *proposition*.
+
+    Il ne change aucun prix tant que l'agence ne l'a pas appliqué (il devient
+    alors un ExchangeRate, le taux en vigueur).
+    """
+
+    fetched_at = models.DateTimeField(_("relevé le"), auto_now_add=True, db_index=True)
+    cny_to_xof = models.DecimalField(_("1 CNY en FCFA"), max_digits=10, decimal_places=4)
+    eur_to_cny = models.DecimalField(_("1 EUR en CNY"), max_digits=10, decimal_places=4)
+    source = models.CharField(_("source"), max_length=100)
+    market_date = models.DateField(_("date du cours"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("taux du marché")
+        verbose_name_plural = _("taux du marché")
+        ordering = ["-fetched_at", "-pk"]
+
+    def __str__(self):
+        return f"1 CNY = {self.cny_to_xof} FCFA ({self.source})"
+
+    @classmethod
+    def latest(cls):
+        return cls.objects.order_by("-fetched_at", "-pk").first()

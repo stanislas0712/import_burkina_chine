@@ -156,3 +156,10 @@ def test_checkout_refuses_a_fake_recipient_phone(client, product):
     assert response.status_code == 200
     assert "Téléphone du destinataire" in response.content.decode()
     assert not Order.objects.exists()
+
+
+@pytest.mark.django_db
+def test_pricing_page_explains_what_the_price_includes(client):
+    html = client.get("/nos-prix/").content.decode()
+    for item in ["Achat en Chine", "Transport Chine", "Douane et taxes", "Transitaire", "Où va votre argent"]:
+        assert item in html

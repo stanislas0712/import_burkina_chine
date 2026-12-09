@@ -7,6 +7,7 @@ Les valeurs propres à un environnement viennent des variables d'environnement
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -231,6 +232,13 @@ CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
+# Tâches planifiées (processus `celery -A config beat`).
+CELERY_BEAT_SCHEDULE = {
+    "taux-du-marche-chaque-matin": {
+        "task": "apps.backoffice.tasks.fetch_exchange_rate",
+        "schedule": crontab(hour=8, minute=0),
+    },
+}
 
 CACHES = {
     "default": {

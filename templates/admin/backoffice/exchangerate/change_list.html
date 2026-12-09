@@ -1,0 +1,35 @@
+{% extends "admin/change_list.html" %}
+{% load store %}
+{% block content %}
+<div class="module" style="padding:16px 18px;margin-bottom:20px;max-width:760px">
+  <h2 style="margin:-16px -18px 14px;">Taux de change yuan → franc CFA</h2>
+  <div style="display:flex;gap:32px;flex-wrap:wrap;margin-bottom:12px">
+    <div>
+      <div class="help" style="margin:0">Taux en vigueur (utilisé pour les prix)</div>
+      <div style="font-size:22px;font-weight:600">{% if current %}1 CNY = {{ current.cny_to_xof|num }} FCFA{% else %}aucun{% endif %}</div>
+      {% if current %}<div class="help" style="margin:0">depuis le {{ current.created_at|date:"d/m/Y H:i" }}{% if current.source %} · {{ current.source }}{% endif %}</div>{% endif %}
+    </div>
+    <div>
+      <div class="help" style="margin:0">Taux du marché trouvé sur Internet</div>
+      <div style="font-size:22px;font-weight:600">{% if quote %}1 CNY = {{ quote.cny_to_xof|num }} FCFA{% else %}pas encore relevé{% endif %}</div>
+      {% if quote %}<div class="help" style="margin:0">cours du {{ quote.market_date|default:quote.fetched_at|date:"d/m/Y" }} · {{ quote.source }}</div>{% endif %}
+    </div>
+  </div>
+  {% if gap is not None %}
+    <p style="margin:0 0 12px">Écart avec le taux en vigueur : <b>{% if gap > 0 %}+{% endif %}{{ gap|num }} %</b>
+      {% if gap >= 2 or gap <= -2 %}<span style="color:#ba2121"> — vos prix ne suivent plus le marché, pensez à appliquer le nouveau taux.</span>{% else %}<span style="color:#447e36"> — vos prix sont à jour.</span>{% endif %}
+    </p>
+  {% endif %}
+  <p class="help" style="margin:0 0 12px">Le franc CFA est fixé à l'euro (1 € = 655,957 FCFA) : le taux est calculé à partir du cours euro → yuan publié chaque jour par la Banque centrale européenne. Il est relevé automatiquement chaque matin ; appliquer un taux recalcule tous les prix du catalogue.</p>
+  {% if can_add %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    {% if quote %}
+      <form method="post" action="{% url 'admin:backoffice_rate_apply' quote.pk %}" style="margin:0">{% csrf_token %}<input type="submit" class="default" value="Appliquer le taux du marché" style="float:none;margin:0"></form>
+      <a class="button" href="{{ edit_url }}">Modifier avant d'appliquer</a>
+    {% endif %}
+    <form method="post" action="{% url 'admin:backoffice_rate_refresh' %}" style="margin:0">{% csrf_token %}<input type="submit" value="Chercher le taux maintenant"></form>
+  </div>
+  {% endif %}
+</div>
+{{ block.super }}
+{% endblock %}

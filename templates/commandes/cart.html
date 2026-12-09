@@ -33,8 +33,9 @@
       <div class="row"><span>Sous-total</span><b>{{ subtotal|fcfa }} FCFA</b></div>
       <div class="row muted"><span>Livraison</span><span>choisie à l'étape suivante</span></div>
       <div class="row total"><span>Total</span><span>{{ subtotal|fcfa }} FCFA</span></div>
-      <div class="deposit">À payer maintenant : <b>acompte d'environ {% widthratio deposit_rate 1 100 %} %</b>. Le solde est demandé à l'arrivée au Burkina.</div>
+      <div class="deposit">À payer maintenant : <b>acompte d'environ {% widthratio deposit_rate 1 100 %} %</b>. Le solde, demandé à l'arrivée au Burkina, est le reste de ce total : rien de plus.</div>
       <a class="btn btn-primary btn-lg btn-block" href="{% url 'orders:checkout' %}">Passer la commande</a>
+      {% include "communs/prix_tout_compris.html" %}
       {% include "communs/pay_logos.html" %}
     </aside>
   </div>

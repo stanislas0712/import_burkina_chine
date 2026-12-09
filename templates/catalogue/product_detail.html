@@ -69,6 +69,7 @@
               </div>
               <div class="total-line">Total : <b id="total">{{ tiers.0.price|fcfa }}</b> FCFA <span class="muted" id="unit"></span></div>
             </div>
+            {% include "communs/prix_tout_compris.html" with court=True %}
 
             <div class="ship-box">
               {% if product.estimated_days_max %}<div>{% icon "plane" %}<span>Arrivée estimée à Ouagadougou : <b>{{ product.estimated_days_min }} à {{ product.estimated_days_max }} jours</b> après paiement de l'acompte</span></div>{% endif %}
@@ -109,7 +110,7 @@
         <div><h3>{{ SITE_NAME }}</h3><span class="muted">Importateur · Ouagadougou</span></div>
       </div>
       <div class="guarantee">{% icon "shield-check" %}<div><b>Paiement protégé</b><span class="muted">Vous ne payez le solde qu'à l'arrivée du produit au Burkina.</span></div></div>
-      <div class="guarantee">{% icon "tag" %}<div><b>Prix tout compris</b><span class="muted">Achat en Chine, transport et dédouanement inclus.</span></div></div>
+      <div class="guarantee">{% icon "tag" %}<div><b>Prix tout compris</b><span class="muted">Achat en Chine, transport, douane, taxes et transitaire inclus. <a href="{% url 'catalog:pricing' %}">Détail</a></span></div></div>
       <div class="guarantee">{% icon "package" %}<div><b>Remise sécurisée</b><span class="muted">Colis remis contre un code envoyé par SMS.</span></div></div>
       <div class="guarantee">{% icon "message-circle" %}<div><b>Non conforme ?</b><span class="muted">Réclamation, avoir ou remboursement.</span></div></div>
     </aside>

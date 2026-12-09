@@ -52,6 +52,7 @@
         <div class="row"><span>Acompte à payer maintenant</span><b id="s-deposit">{{ amounts.deposit|fcfa }} FCFA</b></div>
         <div class="row muted"><span>Solde à l'arrivée</span><span id="s-balance">{{ amounts.balance|fcfa }} FCFA</span></div>
       </div>
+      {% include "communs/prix_tout_compris.html" %}
       <button class="btn btn-primary btn-lg btn-block" type="submit">Confirmer la commande</button>
       {% include "communs/pay_logos.html" %}
       <p class="muted" style="margin:0;font-size:12px">Après confirmation, vous payez l'acompte par Mobile Money. La commande part en Chine dès réception.</p>

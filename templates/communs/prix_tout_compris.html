@@ -1,0 +1,18 @@
+{% load store %}{# Ce que comprend le prix affiché. Usage : {% include "communs/prix_tout_compris.html" %} ; with court=True pour la fiche produit. #}
+<div class="all-in{% if court %} all-in-short{% endif %}">
+  <p class="all-in-title">{% icon "shield-check" %}<span>Prix tout compris, sans frais cachés</span></p>
+  {% if court %}
+    <p class="all-in-text">Ce prix est le prix final à Ouagadougou : achat en Chine, transport, douane, taxes et transitaire sont déjà inclus. <a href="{% url 'catalog:pricing' %}">Détail du prix</a></p>
+  {% else %}
+    <p class="all-in-text">Le prix affiché est le prix final, produit remis à Ouagadougou. Il comprend :</p>
+    <ul class="all-in-list">
+      <li>{% icon "check" "icon-sm" %}L'achat du produit chez notre fournisseur en Chine</li>
+      <li>{% icon "check" "icon-sm" %}L'envoi de l'argent au fournisseur</li>
+      <li>{% icon "check" "icon-sm" %}Le transport de la Chine jusqu'à Ouagadougou</li>
+      <li>{% icon "check" "icon-sm" %}La douane et les taxes au Burkina</li>
+      <li>{% icon "check" "icon-sm" %}Les frais du transitaire</li>
+      <li>{% icon "check" "icon-sm" %}Notre service : commande, contrôle et suivi jusqu'à la remise</li>
+    </ul>
+    <p class="all-in-text">Vous ne payez rien de plus à l'arrivée : le solde fait partie de ce prix. Seule la livraison à domicile, si vous la choisissez, s'ajoute, et son prix est affiché avant de commander. <a href="{% url 'catalog:pricing' %}">Comment sont calculés nos prix ?</a></p>
+  {% endif %}
+</div>

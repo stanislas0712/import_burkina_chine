@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load store %}
+{% block title %}Nos prix : tout compris, sans frais cachés – {{ SITE_NAME }}{% endblock %}
+{% block description %}Comment {{ SITE_NAME }} calcule ses prix : achat en Chine, transport, douane, taxes et transitaire sont inclus dans le prix affiché en FCFA.{% endblock %}
+{% block content %}
+<div class="wrap page-prose">
+  <h1>Nos prix : tout compris, sans frais cachés</h1>
+  <p class="lead">Le prix que vous voyez sur un article est le prix final, produit remis à Ouagadougou. Vous ne payez rien d'autre, à part la livraison à domicile si vous la choisissez.</p>
+
+  <section class="card prose-card">
+    <h2>Ce que comprend le prix d'un article</h2>
+    <ol class="price-steps">
+      <li><b>Achat en Chine.</b> Le prix payé à notre fournisseur, converti en francs CFA au taux de change du jour.</li>
+      <li><b>Envoi de l'argent en Chine.</b> Les frais de transfert vers le fournisseur.</li>
+      <li><b>Transport Chine → Ouagadougou.</b> Le cargo facture au kilo : chaque article paie sa part selon son poids.</li>
+      <li><b>Douane et taxes au Burkina.</b> Les droits de douane et taxes payés à l'entrée du pays.</li>
+      <li><b>Transitaire.</b> Les frais de dédouanement et de manutention.</li>
+      <li><b>Notre service.</b> Recherche, commande, contrôle, suivi et remise : c'est notre rémunération.</li>
+    </ol>
+    <p class="muted">Le taux de change suit le marché : nous le vérifions chaque jour. Le prix de votre commande est fixé au moment où vous commandez et ne change plus ensuite.</p>
+  </section>
+
+  <section class="card prose-card">
+    <h2>Où va votre argent</h2>
+    <ol class="money-flow">
+      <li><span class="step-n">1</span><div><b>Vous payez l'acompte</b> par Orange Money ou Moov Money. Il sert à acheter votre produit en Chine.</div></li>
+      <li><span class="step-n">2</span><div><b>Nous payons le fournisseur</b> en Chine et il prépare la marchandise.</div></li>
+      <li><span class="step-n">3</span><div><b>Le cargo transporte</b> la marchandise jusqu'au Burkina ; vous suivez chaque étape dans « Mes commandes ».</div></li>
+      <li><span class="step-n">4</span><div><b>À l'arrivée, vous payez le solde</b> : c'est le reste du prix affiché, rien de plus.</div></li>
+      <li><span class="step-n">5</span><div><b>Vous récupérez votre commande</b> contre un code reçu par SMS.</div></li>
+    </ol>
+  </section>
+
+  <section class="card prose-card">
+    <h2>Vos garanties</h2>
+    <ul class="all-in-list">
+      <li>{% icon "check" "icon-sm" %}Le prix ne change pas après la commande, même si le taux de change bouge.</li>
+      <li>{% icon "check" "icon-sm" %}Si le produit n'est plus disponible en Chine, votre acompte est remboursé ou transformé en avoir.</li>
+      <li>{% icon "check" "icon-sm" %}Produit non conforme aux photos : faites une réclamation, nous trouvons une solution.</li>
+    </ul>
+  </section>
+
+  <p><a class="btn btn-primary btn-lg" href="{% url 'catalog:search' %}">Voir les produits</a></p>
+</div>
+{% endblock %}
